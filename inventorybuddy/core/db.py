@@ -15,6 +15,14 @@ CREATE TABLE IF NOT EXISTS items(
     created_at TEXT NOT NULL,
     updated_at TEXT NO NULL
 );
+
+CREATE TABLE IF NOT EXISTS orders(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sku TEXT NOT NULL,
+    qty INTEGER NOT NULL CHECK(qty > 0), 
+    total_cents INTEGER NOT NULL CHECK(total_cents >= 0),
+    created_at TEXT NOT NULL
+);
 """
 
 async def init_db():
