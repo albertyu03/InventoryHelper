@@ -4,7 +4,7 @@ from inventorybuddy.app import app
 from inventorybuddy.core import db as dbmod
 
 @pytest.fixture
-def client(tmp_path, monkeypatch):
+def client(tmp_path, monkeypatch): # create new db version for this test
     monkeypatch.setattr(dbmod, "DB_PATH", str(tmp_path / "test.db"))
     with TestClient(app) as c:
         yield c
