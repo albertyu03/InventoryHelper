@@ -27,7 +27,7 @@ def test_restock(client):
     assert resp.json()["items"][0]["sku"] == "item_A"
 
     # now restock A
-    resp = client.post("/v1/restock", json={"sku":"A", "qty":5})
+    resp = client.post("/v1/restock", json={"sku":"item_A", "qty":5})
     assert resp.status_code == 200
     assert resp.json()["new_quantity"] == 7
 
@@ -36,4 +36,3 @@ def test_restock(client):
     assert resp.status_code == 200
     assert resp.json()["count"] == 0
 
-    

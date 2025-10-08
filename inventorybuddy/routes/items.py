@@ -93,3 +93,4 @@ async def delete_item(sku: str):
         await db.execute("DELETE FROM items WHERE sku=?", (sku,))
         await db.commit()
     return None
+

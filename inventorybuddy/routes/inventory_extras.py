@@ -14,7 +14,7 @@ low_stock_cache = TTLCache(maxsize=128, ttl=5)
 def row_to_item(row):
     return ItemOut(sku=row[0], name=row[1], price_cents=row[2], quantity=row[3], reorder_threshold=row[4], created_at=row[5], updated_at=row[6])
 
-@router.post("/restock", reponse_model=RestockOut, status_code=200)
+@router.post("/restock", response_model=RestockOut, status_code=200)
 async def restock(payload: RestockCreate):
     sku, qty = payload.sku, payload.qty
     async with aiosqlite.connect(DB_PATH) as db:
