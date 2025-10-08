@@ -13,14 +13,11 @@ def client(tmp_path, monkeypatch): # create new db version for this test
 def seed_item(client, sku="RED-BALL", price=500, qty=3):
     body = {"sku": sku, "name": "ball", "price_cents": price, "quantity": qty, "reorder_threshold": 5}
     resp = client.post("/v1/items", json=body)
-    print(resp.json())
     assert resp.status_code == 201
 
 def test_create_order_decr_stock(client):
     seed_item(client, sku = "RED-BALL-2", qty=5)
     resp = client.post("/v1/orders", json={"sku": "RED-BALL-2", "qty": 2}) # sell price 1k, new qty 3
-    print("RESPONSE")
-    print(resp.json())
     assert resp.status_code == 201
     order = resp.json()
     assert order["total_cents"] == 1000
