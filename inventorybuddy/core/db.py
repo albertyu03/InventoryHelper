@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS items(
     quantity INTEGER NOT NULL CHECK(quantity >= 0),
     reorder_threshold INTEGER NOT NULL DEFAULT 5, 
     created_at TEXT NOT NULL,
-    updated_at TEXT NO NULL
+    updated_at TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS orders(

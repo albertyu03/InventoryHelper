@@ -12,7 +12,7 @@ class ItemCreate(BaseModel):
 
 # patch request (what is updatable)
 class ItemUpdate(BaseModel):
-    name: Optional[str] = Field(defautl = None, max_length = 128)
+    name: Optional[str] = Field(default = None, max_length = 128)
     price_cents: Optional[int] = Field(default = None, ge = 0)
     reorder_threshold: Optional[int] = Field(default = None, ge = 0)
 
@@ -24,7 +24,3 @@ class ItemOut(BaseModel):
     reorder_threshold: int
     created_at: str
     updated_at: str
-
-class ItemListOut(BaseModel):
-    count: int
-    items: List[ItemOut]
