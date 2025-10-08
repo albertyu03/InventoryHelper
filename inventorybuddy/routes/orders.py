@@ -3,6 +3,7 @@ from fastapi import APIRouter, HTTPException, Query
 import aiosqlite
 from inventorybuddy.core.db import DB_PATH
 from inventorybuddy.models.schemas import OrderCreate, OrderOut, OrderListOut
+from typing import Optional
 
 # status code:
 # 201 - Created, 404 - Not Found, 409 - Conflict, 204 - Deleted
@@ -75,3 +76,39 @@ async def create_order(payload: OrderCreate):
         ) as cur:
             row = await cur.fetchone()
             return row_to_order(row)        
+        
+
+@router.get("", response_mode=OrderListOut)
+async def list_orders(
+    sku: Optional[str] = None,
+    page: int = 1,
+    limit: int = 20
+):
+    offset = max(page - 1, 0) * max(1, limit) # getting page x of orders with some limit, optinal sku
+    
+    # will calc total matching rows in db
+    async with aiosqlite.connect(DB_PATH) as db:
+        if sku:
+            async with db.execute(
+                """
+                SELECT id, sku, qty, total_cents, created_at FROM orders
+                WHERE sku=? ORDER BY created_at DESC LIMIT ? OFFSET ?
+                """,
+                (sku, limit, offset),
+            ) as cur:
+                rows = await cur.fetchall()
+            async with db.execute("SELECT COUNT(*) FROM orders WHERE sku=?", (sku,)) as cur:
+                total = (await cur.fetchone())[0]
+        else:
+            async with db.execute(
+                """
+                SELECT id, sku, qty, total_cents, created_at FROM orders 
+                ORDER BY created_at DESC LIMIT ? OFFSET ?
+                """,
+                (limit, offset),
+            ) as cur:
+                rows = await cur.fetchall()
+            async with db.execute("SELECT COUNT(*) FROM orders") as cur:
+                total = (await cur.fetchone())[0]
+        
+    return OrderListOut(count=total, orders=[row_to_order(i) for i in rows])
