@@ -4,6 +4,10 @@ import aiosqlite
 from inventorybuddy.core.db import DB_PATH
 from inventorybuddy.models.schemas import ItemCreate, ItemUpdate, ItemOut
 
+# status code:
+# 201 - Created, 404 - Not Found, 409 - Conflict, 204 - Deleted
+
+
 router = APIRouter(prefix="/v1/items", tags = ["items"])
 
 @router.post("", response_model=ItemOut, status_code=201)

@@ -24,3 +24,16 @@ class ItemOut(BaseModel):
     reorder_threshold: int
     created_at: str
     updated_at: str
+
+class OrderCreate(BaseModel):
+    sku: str
+    qty: int = Field(gt = 0)
+
+class OrderOut(BaseModel):
+    id: int
+    sku: str
+    qty: int
+    total_cents: int
+    created_at: str
+
+
