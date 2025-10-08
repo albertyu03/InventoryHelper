@@ -36,4 +36,6 @@ class OrderOut(BaseModel):
     total_cents: int
     created_at: str
 
-
+class OrderListOut(BaseModel):
+    count: int
+    order: List[OrderOut]

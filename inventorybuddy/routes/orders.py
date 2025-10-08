@@ -2,7 +2,7 @@
 from fastapi import APIRouter, HTTPException, Query
 import aiosqlite
 from inventorybuddy.core.db import DB_PATH
-from inventorybuddy.models.schemas import OrderCreate, OrderOut
+from inventorybuddy.models.schemas import OrderCreate, OrderOut, OrderListOut
 
 # status code:
 # 201 - Created, 404 - Not Found, 409 - Conflict, 204 - Deleted
@@ -35,7 +35,7 @@ async def create_order(payload: OrderCreate):
         total_price = price_cents * qty
         
         # update
-        await db.execute("BEGIN")
+        await db.execute("BEGIN") # atomic, will execute all together
         try:
             await db.execute(
                 """
@@ -44,9 +44,9 @@ async def create_order(payload: OrderCreate):
                 (qty, sku, qty),
             )
             async with db.execute("SELECT changes()") as cur:
-                changed = (await cur.fetchone())[0]
+                changed = (await cur.fetchone())[0] # how many rows were updated
             if changed == 0:
-                await db.execute("ROLLBACK")
+                await db.execute("ROLLBACK") # undo all transactions
                 raise HTTPException(
                     status_code=409, detail={"error": "insufficient stock", "available": stock, "needed": qty}
                 )
@@ -62,7 +62,7 @@ async def create_order(payload: OrderCreate):
             async with db.execute("SELECT last_insert_rowid()") as cur:
                 order_id = (await cur.fetchone())[0]
             
-            await db.execute("COMMIT")
+            await db.execute("COMMIT") # finalizes action
         except Exception:
             await db.execute("ROLLBACK")
             raise
