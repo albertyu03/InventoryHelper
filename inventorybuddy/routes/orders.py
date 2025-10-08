@@ -30,7 +30,7 @@ async def create_order(payload: OrderCreate):
         price_cents, stock = row
         if(stock < qty):
             raise HTTPException(
-                status_code=409, detail={"error": "insufficient stock", "available": stock, "needed": qty}
+                status_code=409, detail={"error": "insufficient_stock", "available": stock, "needed": qty}
             )
         
         total_price = price_cents * qty
@@ -49,7 +49,7 @@ async def create_order(payload: OrderCreate):
             if changed == 0:
                 await db.execute("ROLLBACK") # undo all transactions
                 raise HTTPException(
-                    status_code=409, detail={"error": "insufficient stock", "available": stock, "needed": qty}
+                    status_code=409, detail={"error": "insufficient_stock", "available": stock, "needed": qty}
                 )
             
             await db.execute(
