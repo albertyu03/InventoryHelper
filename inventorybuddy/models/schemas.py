@@ -39,3 +39,17 @@ class OrderOut(BaseModel):
 class OrderListOut(BaseModel):
     count: int
     order: List[OrderOut]
+
+class RestockCreate(BaseModel):
+    sku: str
+    qty: int = Field(gt=0)
+
+class RestockOut(BaseModel):
+    sku: str
+    new_quantity: int
+    updated_at: str
+
+class LowStockOut(BaseModel):
+    count: int
+    items: List[ItemOut]
+    
