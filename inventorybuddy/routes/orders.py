@@ -1,0 +1,77 @@
+# main routes
+from fastapi import APIRouter, HTTPException, Query
+import aiosqlite
+from inventorybuddy.core.db import DB_PATH
+from inventorybuddy.models.schemas import OrderCreate, OrderOut
+
+# status code:
+# 201 - Created, 404 - Not Found, 409 - Conflict, 204 - Deleted
+
+
+router = APIRouter(prefix="/v1/orders", tags = ["orders"])
+
+def row_to_order(row):
+    return OrderOut(id=row[0], sku=row[1], qty=row[2], total_cents=row[3], created_at=row[4])
+
+@router.post("", response_model=OrderOut, status_code=201)
+async def create_order(payload: OrderCreate):
+    async with aiosqlite.connect(DB_PATH) as db:
+        sku, qty = payload.sku, payload.qty
+
+        async with db.execute(
+            """
+            SELECT price_cents, quantity FROM items WHERE sku=?
+            """, 
+            (sku,)
+        ) as cur:
+            row = await cur.fetchone() # top
+        
+        price_cents, stock = row
+        if(stock < qty):
+            raise HTTPException(
+                status_code=409, detail={"error": "insufficient stock", "available": stock, "needed": qty}
+            )
+        
+        total_price = price_cents * qty
+        
+        # update
+        await db.execute("BEGIN")
+        try:
+            await db.execute(
+                """
+                UPDATE items SET quantity = quantity - ?, updated_at = datetime('now') WHERE sku = ? AND quantity >= ?
+                """,
+                (qty, sku, qty),
+            )
+            async with db.execute("SELECT changes()") as cur:
+                changed = (await cur.fetchone())[0]
+            if changed == 0:
+                await db.execute("ROLLBACK")
+                raise HTTPException(
+                    status_code=409, detail={"error": "insufficient stock", "available": stock, "needed": qty}
+                )
+            
+            await db.execute(
+                """
+                INSERT INTO orders (sku, qty, total_cents, created_at) VALUES (?, ?, ?, datetime('now'))
+                """,
+                (sku, qty, total_price), 
+            )
+
+            # get row id
+            async with db.execute("SELECT last_insert_rowid()") as cur:
+                order_id = (await cur.fetchone())[0]
+            
+            await db.execute("COMMIT")
+        except Exception:
+            await db.execute("ROLLBACK")
+            raise
+    
+        # read order
+        async with db.execute("""
+            SELECT id, sku, qty, total_cents, created_at FROM orders WHERE id=?
+                              """, 
+            (order_id,),
+        ) as cur:
+            row = await cur.fetchone()
+            return row_to_order(row)        
