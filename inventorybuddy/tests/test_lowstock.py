@@ -36,3 +36,13 @@ def test_restock(client):
     assert resp.status_code == 200
     assert resp.json()["count"] == 0
 
+def test_override(client):
+    seed_item(client, "over_item", 100, qty=7, reorder=2)
+    resp = client.get("/v1/low-stock?threshold=10") # override threshold to 10
+    assert resp.status_code == 200
+    low_stock_items = []
+    in_items = False
+    for item in resp.json()["items"]:
+        if(item["sku"] == "over_item"):
+            in_items = True
+    assert in_items
