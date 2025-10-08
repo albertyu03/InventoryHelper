@@ -78,7 +78,7 @@ async def create_order(payload: OrderCreate):
             return row_to_order(row)        
         
 
-@router.get("", response_mode=OrderListOut)
+@router.get("", response_model=OrderListOut)
 async def list_orders(
     sku: Optional[str] = None,
     page: int = 1,
