@@ -19,6 +19,8 @@ test:
     PYTHONPATH: "$CI_PROJECT_DIR"
     DATABASE_URL: "sqlite:///./test.db"
   before_script:
+    - python3 -m venv .venv
+    - source .venv/bin/activate
     - pip install -r requirements.txt
   script:
     - python -c "import sys; print('PYTHONPATH OK?', any(p.endswith('/builds') for p in sys.path))"
@@ -47,5 +49,6 @@ push:
   script:
     - docker push $ECR_REGISTRY/$ECR_REPO:$IMAGE_TAG
     - docker push $ECR_REGISTRY/$ECR_REPO:latest
+    - deactivate
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
