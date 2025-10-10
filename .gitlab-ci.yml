@@ -39,7 +39,9 @@ build_push:
     - . /venv/bin/activate
     - pip install --upgrade pip
     - pip install awscli
+    - set +x
     - $(aws ecr get-login --no-include-email --region "$AWS_DEFAULT_REGION")
+    - set -x
   script:
     - docker build -t "$ECR_REPO:$IMAGE_TAG" -t "$ECR_REPO:latest" .
     - docker tag "$ECR_REPO:$IMAGE_TAG" "$ECR_REGISTRY/$ECR_REPO:$IMAGE_TAG"
