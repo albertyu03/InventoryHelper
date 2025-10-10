@@ -19,8 +19,6 @@ test:
     PYTHONPATH: "$CI_PROJECT_DIR"
     DATABASE_URL: "sqlite:///./test.db"
   before_script:
-    - python3 -m venv .venv
-    - source .venv/bin/activate
     - pip install -r requirements.txt
   script:
     - python -c "import sys; print('PYTHONPATH OK?', any(p.endswith('/builds') for p in sys.path))"
@@ -30,25 +28,38 @@ build:
   stage: build
   before_script:
     - apk add --no-cache py3-pip bash jq
+    - python3 -m venv /venv
+    - . /venv/bin/activate
+    - pip install --upgrade pip
     - pip install awscli
-    - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $ECR_REGISTRY
+    - $(aws ecr get-login --no-include-email --region "$AWS_DEFAULT_REGION")
   script:
     - docker build -t $ECR_REPO:$IMAGE_TAG -t $ECR_REPO:latest .
     - docker tag $ECR_REPO:$IMAGE_TAG $ECR_REGISTRY/$ECR_REPO:$IMAGE_TAG
     - docker tag $ECR_REPO:$IMAGE_TAG $ECR_REGISTRY/$ECR_REPO:latest
+    - deactivate
   rules:
     - if: $CI_COMMIT_BRANCH
 
 push:
   stage: push
-  needs: [build]
+  image: docker:27
+  services: [docker:27-dind]
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+    ECR_REGISTRY: ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com
+    IMAGE_TAG: ${CI_COMMIT_SHORT_SHA}
   before_script:
-    - apk add --no-cache py3-pip bash jq
+    - apk add --no-cache python3 py3-pip bash jq
+    - python3 -m venv /venv
+    - . /venv/bin/activate
+    - pip install --upgrade pip
     - pip install awscli
-    - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $ECR_REGISTRY
+    - $(aws ecr get-login --no-include-email --region "$AWS_DEFAULT_REGION")
   script:
-    - docker push $ECR_REGISTRY/$ECR_REPO:$IMAGE_TAG
-    - docker push $ECR_REGISTRY/$ECR_REPO:latest
+    - docker push "$ECR_REGISTRY/$ECR_REPO:$IMAGE_TAG"
+    - docker push "$ECR_REGISTRY/$ECR_REPO:latest"
     - deactivate
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
