@@ -32,4 +32,4 @@ RUN chmod +x /entrypoint.sh
 ENTRYPOINT ["/entrypoint.sh"]
 
 # 🔊 verbose uvicorn command (single line JSON array — this fixes your error)
-CMD ["uvicorn", "inventorybuddy.app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
+CMD ["uvicorn","inventorybuddy.app:app","--host","0.0.0.0","--port","8000","--workers","2"]

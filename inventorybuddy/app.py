@@ -3,8 +3,9 @@ from inventorybuddy.core import db
 from inventorybuddy.routes.items import router as items_router
 from inventorybuddy.routes.orders import router as orders_router
 from inventorybuddy.routes.inventory_extras import router as extras_router
+
 app = FastAPI(title="InventoryBuddy",
-              version="1.0.0",
+              version="1.1.0",
               description=(
                   "Rudimentary inventory management API built wiht FastAPI. Features at this stage include "
                   "item and order management, as well as low stock/restocking endpoints."
