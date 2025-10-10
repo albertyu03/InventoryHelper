@@ -1,0 +1,12 @@
+.git
+.gitlab
+node_modules
+__pycache__/
+*.pyc
+.env
+.env.*
+dist
+build
+.venv
+inv.db
+pytest_cache

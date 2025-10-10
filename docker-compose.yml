@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16
+    container_name: invbuddy_db
+    environment:
+      POSTGRES_USER: invbuddy
+      POSTGRES_PASSWORD: invbuddy
+      POSTGRES_DB: inventorybuddy
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U invbuddy -d inventorybuddy"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    container_name: invbuddy_app
+    env_file: .env
+    environment:
+      # Compose scopes service DNS, so host 'db' works here:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://invbuddy:invbuddy@db:5432/inventorybuddy}
+      # Uncomment if you use Alembic, Prisma (python), etc:
+      # MIGRATION_CMD: "alembic upgrade head"
+    ports:
+      - "${APP_PORT:-8000}:${APP_PORT:-8000}"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata: {}
